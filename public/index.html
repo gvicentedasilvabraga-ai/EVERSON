@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>E.V.E.R.S.O.N</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Barra superior super discreta -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <span class="dot" id="conn-dot" title="Status de conexão"></span>
+      <span class="hud-text" id="hud-clock">--:--</span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-text" id="hud-battery"></span>
+      <button class="icon-btn" id="btn-sound" aria-label="Alternar voz" title="Voz ligada/desligada">🔊</button>
+      <button class="icon-btn" id="btn-fullscreen" aria-label="Tela cheia" title="Tela cheia">⛶</button>
+      <button class="icon-btn" id="btn-menu" aria-label="Abrir painel" title="Painel e comandos">☰</button>
+    </div>
+  </header>
+
+  <!-- Palco principal: o rostinho do EVERSON -->
+  <main class="stage" id="stage" aria-label="Rosto do E.V.E.R.S.O.N">
+    <div class="glow-bg" id="glow-bg"></div>
+
+    <div class="rosto ocioso" id="rosto">
+      <div class="zzz" aria-hidden="true">
+        <span>z</span><span>z</span><span>Z</span>
+      </div>
+
+      <div class="olhos">
+        <div class="olho olho-esq">
+          <div class="pupila"><div class="brilho"></div></div>
+        </div>
+        <div class="olho olho-dir">
+          <div class="pupila"><div class="brilho"></div></div>
+        </div>
+      </div>
+
+      <div class="bochechas" aria-hidden="true">
+        <div class="bochecha"></div>
+        <div class="bochecha"></div>
+      </div>
+
+      <div class="boca-wrap" aria-hidden="true">
+        <div class="boca"></div>
+      </div>
+    </div>
+
+    <!-- Legenda / fala curta na parte inferior -->
+    <div class="legenda" id="legenda"></div>
+    <div class="timer-pill" id="timer-pill" hidden></div>
+  </main>
+
+  <!-- Barra de ação minimalista no rodapé -->
+  <footer class="hud-bottom">
+    <button class="mic-btn" id="btn-mic" aria-label="Falar com o Everson">
+      <span class="mic-icon">🎤</span>
+      <span class="mic-label" id="mic-label">Toque para falar</span>
+    </button>
+    <button class="mini-btn" id="btn-sleep" title="Dormir / Acordar" aria-label="Dormir ou acordar">🌙</button>
+    <button class="mini-btn" id="btn-open-chat" title="Digitar mensagem" aria-label="Digitar">⌨</button>
+  </footer>
+
+  <!-- Aviso de microfone (ex: HTTP sem HTTPS no Wi-Fi) -->
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- Painel lateral/gaveta (oculto por padrão para manter o rosto limpo) -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <strong>E.V.E.R.S.O.N</strong>
+      <div class="drawer-actions">
+        <button class="small-btn" id="btn-clear-mem" title="Limpar memória da conversa">Limpar IA</button>
+        <button class="icon-btn" id="btn-close-drawer" aria-label="Fechar painel">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-status" id="drawer-status">Conectando...</div>
+
+    <form class="chat-form" id="chat-form">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="Fale ou digite aqui (ex: clima em SP)"
+        autocomplete="off"
+        enterkeyhint="send"
+      >
+      <button type="submit" class="send-btn">Enviar</button>
+    </form>
+
+    <div class="chips">
+      <button class="chip" data-cmd="Que horas são?">Hora</button>
+      <button class="chip" data-cmd="Como tá o clima?">Clima</button>
+      <button class="chip" data-cmd="Qual é o próximo feriado?">Feriado</button>
+      <button class="chip" data-cmd="Quanto tá o dólar?">Dólar</button>
+      <button class="chip" data-cmd="O que tem na minha lista?">Lista</button>
+      <button class="chip" data-cmd="Coloca um timer de 1 minuto">Timer 1m</button>
+      <button class="chip" data-cmd="Me conta uma piada">Piada</button>
+      <button class="chip" data-cmd="Me ajuda">Ajuda</button>
+    </div>
+
+    <section class="panel-block" id="music-block" hidden>
+      <div class="block-title">
+        <span>🎵 Música</span>
+        <span id="music-title"></span>
+      </div>
+      <audio id="music-audio" controls preload="metadata"></audio>
+      <pre class="lyrics-box" id="music-lyrics"></pre>
+    </section>
+
+    <section class="panel-block">
+      <div class="block-title">
+        <span>📝 Lista de tarefas</span>
+        <button class="small-btn" id="btn-clear-list">Limpar</button>
+      </div>
+      <form class="list-form" id="list-form">
+        <input type="text" id="list-input" placeholder="Adicionar item...">
+        <button type="submit" class="small-btn">+</button>
+      </form>
+      <ul class="task-list" id="task-list"></ul>
+    </section>
+
+    <section class="panel-block" id="timers-block" hidden>
+      <div class="block-title">
+        <span>⏱ Timers ativos</span>
+      </div>
+      <ul class="timer-list" id="timer-list"></ul>
+    </section>
+
+    <section class="panel-block">
+      <div class="block-title"><span>🙂 Testar expressões</span></div>
+      <div class="chips moods">
+        <button class="chip" data-mood="ocioso">Ocioso</button>
+        <button class="chip" data-mood="feliz">Feliz</button>
+        <button class="chip" data-mood="pensando">Pensando</button>
+        <button class="chip" data-mood="ouvindo">Ouvindo</button>
+        <button class="chip" data-mood="falando">Falando</button>
+        <button class="chip" data-mood="carinho">Carinho</button>
+        <button class="chip" data-mood="apaixonado">Apaixonado</button>
+        <button class="chip" data-mood="surpreso">Surpreso</button>
+        <button class="chip" data-mood="dancando">Dançando</button>
+        <button class="chip" data-mood="bravo">Bravo</button>
+        <button class="chip" data-mood="triste">Triste</button>
+        <button class="chip" data-mood="confuso">Confuso</button>
+        <button class="chip" data-mood="tonto">Tonto</button>
+        <button class="chip" data-mood="dormindo">Dormindo</button>
+      </div>
+    </section>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>

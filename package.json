@@ -1,0 +1,23 @@
+{
+  "name": "e.v.e.r.s.o.n",
+  "version": "2.0.0",
+  "description": "Assistente de mesa fofo com olhos neon, voz e IA otimizado para Redmi 8A",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "assistant",
+    "voice",
+    "websocket",
+    "gemini",
+    "pwa"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
